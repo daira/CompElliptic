@@ -299,6 +299,14 @@ assert_axioms CompElliptic.Curves.Pasta.Pallas.not_onCurve_mapX_otherX +native(
   CompElliptic.Fields.Pasta.pallasBase)
 assert_axioms CompElliptic.Curves.Pasta.Pallas.mapX_otherX_ne_zero +native(
   CompElliptic.Fields.Pasta.pallasBase)
+assert_computable CompElliptic.Curves.Pasta.Pallas.mapToTwistX +choice +native(
+  CompElliptic.Fields.Pasta.pallasBase)
+assert_axioms CompElliptic.Curves.Pasta.Pallas.not_onCurve_mapToTwistX +native(
+  CompElliptic.Fields.Pasta.pallasBase)
+assert_axioms CompElliptic.Curves.Pasta.Pallas.mapToTwistX_ne_zero +native(
+  CompElliptic.Fields.Pasta.pallasBase)
+assert_axioms CompElliptic.Curves.Pasta.Pallas.x_ne_mapToTwistX +native(
+  CompElliptic.Fields.Pasta.pallasBase)
 assert_axioms CompElliptic.Curves.Pasta.Pallas.weilBounded_zeroRepaired_mapToCurve +native(
   CompElliptic.Fields.Pasta.pallasBase,
   CompElliptic.Curves.Pasta.Pallas.q_nsmul_Gpt,

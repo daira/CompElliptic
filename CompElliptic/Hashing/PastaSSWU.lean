@@ -350,6 +350,32 @@ theorem mapX_otherX_ne_zero {u : PallasBaseField} (hu : u ≠ 0) :
     iso.mapX (sswu.otherX u) ≠ 0 :=
   iso.mapX_ne_zero (otherX_ne_x₀ hu) (iso_xnum_ne_zero _)
 
+/-- **The map to the abscissas of Pallas's twist**: the abscissa of the simplified SWU
+candidate that `mapToCurve` does not take, carried across the isogeny's abscissa map. It
+takes no ordinate and fixes no sign, so `u` and `-u` have the same image. At `u = 0` both
+candidates are on iso-Pallas, and the theorems below do not apply. -/
+def mapToTwistX (u : PallasBaseField) : PallasBaseField := iso.mapX (sswu.otherX u)
+
+/-- For `u ≠ 0`, no point of Pallas has abscissa `mapToTwistX u`. -/
+theorem not_onCurve_mapToTwistX {u : PallasBaseField} (hu : u ≠ 0) (Y : PallasBaseField) :
+    ¬ OnCurve curve.A curve.B (mapToTwistX u, Y) :=
+  not_onCurve_mapX_otherX hu Y
+
+/-- For `u ≠ 0`, `mapToTwistX u` is not `0`. -/
+theorem mapToTwistX_ne_zero {u : PallasBaseField} (hu : u ≠ 0) : mapToTwistX u ≠ 0 :=
+  mapX_otherX_ne_zero hu
+
+/-- **No point's first coordinate is a value of the map.** For `u ≠ 0` and every `P` of
+Pallas's group, the identity included, `P.x ≠ mapToTwistX u`. The identity is stored as
+the pair `(0, 0)`, so this takes both facts above: an affine point's abscissa is not a
+value of the map, and `0` is not one either. -/
+theorem x_ne_mapToTwistX {u : PallasBaseField} (hu : u ≠ 0) (P : SWPoint curve) :
+    P.x ≠ mapToTwistX u := by
+  intro h
+  rcases P.onCurve with hP | hP
+  · exact not_onCurve_mapToTwistX hu P.y (h ▸ hP)
+  · exact mapToTwistX_ne_zero hu (h ▸ congrArg Prod.fst hP)
+
 /-! ### Fixtures for `mapXY` against `hashtocurve.sage`
 
 The first three `u` values are the script's self-test inputs (`u = 0` exercises
