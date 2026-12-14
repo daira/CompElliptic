@@ -373,6 +373,92 @@ theorem map_neg (G : SSWUParams F) (hsgn : IsSignFunction G.sgn) {u : F}
   rw [map_eq_signedLift, map_eq_signedLift]
   exact signedLift_neg G.candidateMap_neg hsgn hu
 
+/-! ## The other candidate
+
+The mapping computes two candidate abscissas, `x1num/xdiv` and `x2num/xdiv`, and takes the
+one at which the curve's right-hand side `g` is a square. `otherX` is the one that it does
+not take. Outside the exceptional `ta = 0` case the two satisfy `g(x2) = Zuu³·g(x1)`, with
+`Zuu³ = Z·(Z·u³)²` a nonsquare. So where `g` has no root, exactly one candidate is on the
+curve, and `g` at the other is a nonsquare: the other candidate is an abscissa of the
+curve's quadratic twist, and no point of the curve has it (`not_onCurve_otherX`). -/
+
+/-- The abscissa of the candidate that `map_to_curve_simple_swu` does not take: the spec's
+steps with the spec's intermediate names, and the opposite choice at its selection of
+`xnum`. -/
+def otherX (G : SSWUParams F) (u : F) : F :=
+  let Zuu := G.Z * u^2
+  let ta := Zuu^2 + Zuu
+  let x1num := G.E.B * (ta+1)
+  let xdiv := G.E.A * (if ta = 0 then G.Z else -ta)
+  let U := (x1num^2 + G.E.A * xdiv^2) * x1num + G.E.B * xdiv^3
+  let x2num := Zuu * x1num
+  let sr := sqrtRatio G.d G.lam U (xdiv^3)
+  (if sr.2 then x2num else x1num) / xdiv
+
+/-- **The candidate that the mapping does not take is off the curve.** Assume that the
+input is outside the exceptional case `ta = 0`, and that the curve has no point with
+ordinate `0` (that is, no point of order 2). Then no point of the curve has the other
+candidate as its abscissa. The curve's right-hand side `g` is a nonsquare there. -/
+theorem not_onCurve_otherX (G : SSWUParams F) {u : F}
+    (hta : (G.Z * u^2)^2 + G.Z * u^2 ≠ 0)
+    (hno_y_zero : ∀ x : F, ¬ OnCurve G.E.A G.E.B (x, 0)) (y : F) :
+    ¬ OnCurve G.E.A G.E.B (G.otherX u, y) := by
+  -- No point with ordinate `0` says that `g` has no root.
+  have hroot : ∀ x : F, x^3 + G.E.A * x + G.E.B ≠ 0 := fun x h0 =>
+    hno_y_zero x (show (0 : F)^2 = x^3 + G.E.A * x + G.E.B by rw [h0]; ring)
+  -- A point over the candidate would make `g` there the square of its ordinate.
+  suffices hns : ¬ IsSquare ((G.otherX u)^3 + G.E.A * G.otherX u + G.E.B) from
+    fun h => hns ⟨y, by rw [← sq]; exact (show y^2 = _ from h).symm⟩
+  simp only [otherX]
+  set Zuu := G.Z * u^2 with hZuu
+  set ta := Zuu^2 + Zuu with hta'
+  set x1num := G.E.B * (ta+1) with hx1num
+  rw [ite_eq_right hta]
+  set xdiv := G.E.A * -ta with hxdiv
+  set U := (x1num^2 + G.E.A * xdiv^2) * x1num + G.E.B * xdiv^3 with hU
+  set x2num := Zuu * x1num with hx2num
+  set sr := sqrtRatio G.d G.lam U (xdiv^3) with hsr
+  have hxdiv0 : xdiv ≠ 0 := mul_ne_zero G.A_nonzero (neg_ne_zero.mpr hta)
+  -- `g` at a candidate, as a ratio over `xdiv³`.
+  have hg : ∀ xnum : F, (xnum / xdiv)^3 + G.E.A * (xnum / xdiv) + G.E.B
+      = (xnum^3 + G.E.A * xnum * xdiv^2 + G.E.B * xdiv^3) / xdiv^3 := by
+    intro xnum
+    field_simp
+  have hg1 : (x1num / xdiv)^3 + G.E.A * (x1num / xdiv) + G.E.B = U / xdiv^3 := by
+    rw [hg, hU]
+    congr 1
+    ring
+  -- The SSWU identity, as in `onCurve_mapXY`.
+  have hkey : x2num^3 + G.E.A * x2num * xdiv^2 + G.E.B * xdiv^3 = Zuu^3 * U := by
+    rw [hU, hx2num, hx1num, hxdiv, hta']
+    ring
+  have hg2 : (x2num / xdiv)^3 + G.E.A * (x2num / xdiv) + G.E.B = Zuu^3 * (U / xdiv^3) := by
+    rw [hg, hkey, mul_div_assoc]
+  by_cases hb : sr.2
+  · -- The mapping took `x1`, where `g` is a nonzero square; `g(x2)` is `Zuu³` times it.
+    rw [ite_eq_left hb, hg2]
+    obtain ⟨r, hr⟩ := (sqrtRatio_true_iff G.d G.lam U (xdiv^3)).mp hb
+    have hr0 : r ≠ 0 := by
+      intro h
+      refine hroot (x1num / xdiv) ?_
+      rw [hg1, hr, h]
+      ring
+    have hu0 : u ≠ 0 := by
+      intro h
+      refine hta ?_
+      rw [hta', hZuu, h]
+      ring
+    -- A square `Zuu³·r²` would make `Z = (s / (Z·u³·r))²` a square.
+    rintro ⟨s, hs⟩
+    refine G.Z_nonsquare ⟨s / (G.Z * u^3 * r), ?_⟩
+    have hZ : G.Z ≠ 0 := G.Z_nonzero
+    rw [hr, hZuu] at hs
+    field_simp
+    linear_combination hs
+  · -- The mapping took `x2`; `g(x1)` is a nonsquare by the choice itself.
+    rw [ite_eq_right hb, hg1]
+    exact fun hsq => hb ((sqrtRatio_true_iff G.d G.lam U (xdiv^3)).mpr hsq)
+
 end SSWUParams
 
 end CompElliptic.Hashing

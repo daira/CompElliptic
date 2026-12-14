@@ -175,6 +175,7 @@ assert_computable CompElliptic.Hashing.SSWUParams.model1 +choice
 assert_computable CompElliptic.Hashing.SSWUParams.model2 +choice
 assert_computable CompElliptic.Hashing.SSWUParams.scale1 +choice
 assert_computable CompElliptic.Hashing.SSWUParams.scale2 +choice
+assert_computable CompElliptic.Hashing.SSWUParams.otherX +choice
 assert_computable CompElliptic.Hashing.sgn0
 assert_axioms CompElliptic.Hashing.SSWUParams.map_neg
 assert_axioms CompElliptic.Hashing.SSWUParams.Zuu_add_one_ne_zero
@@ -186,6 +187,10 @@ assert_axioms CompElliptic.Hashing.SSWUParams.model1_zero
 assert_axioms CompElliptic.Hashing.SSWUParams.model2_zero
 assert_axioms CompElliptic.Hashing.SSWUParams.scale1_ne_zero
 assert_axioms CompElliptic.Hashing.SSWUParams.scale2_ne_zero
+assert_axioms CompElliptic.Hashing.SSWUParams.not_onCurve_otherX
+assert_axioms CompElliptic.Hashing.SSWUParams.split_true_iff
+assert_axioms CompElliptic.Hashing.SSWUParams.otherX_eq
+assert_axioms CompElliptic.Hashing.SSWUParams.not_onCurve_otherX_of_ne_zero
 
 /-! ### The model point sets and covering maps (`Hashing/BranchCovers.lean`) -/
 
