@@ -7,8 +7,8 @@ Authors: Daira-Emma Hopwood
 module
 
 public import CompElliptic.CurveForms.ShortWeierstrass
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.FieldSimp
 
 /-!
 # Degree-3 isogenies from Vélu's formulae

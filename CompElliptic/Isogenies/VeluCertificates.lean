@@ -6,7 +6,8 @@ Authors: Daira-Emma Hopwood
 -/
 module
 
-public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Algebra.Ring.Defs
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Certificates for the 3-isogeny homomorphism property

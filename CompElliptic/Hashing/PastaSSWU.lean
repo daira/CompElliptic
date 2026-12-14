@@ -13,7 +13,7 @@ public import CompElliptic.Hashing.SimplifiedSWU
 public import CompElliptic.Hashing.SignedLift
 public import CompElliptic.Hashing.FibreBound
 public import CompElliptic.Hashing.WeilInstance
-public import Mathlib.Tactic.ReduceModChar
+import Mathlib.Tactic.ReduceModChar
 public meta import CompElliptic.Hashing.SimplifiedSWU
 
 /-!

@@ -8,7 +8,7 @@ module
 
 public import CompElliptic.Hashing.SimplifiedSWU
 public import Mathlib.Algebra.Polynomial.Roots
-public import Mathlib.Tactic.ComputeDegree
+import Mathlib.Tactic.ComputeDegree
 
 /-!
 # Fibre bounds for the simplified SWU mapping

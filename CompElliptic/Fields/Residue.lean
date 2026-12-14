@@ -7,8 +7,8 @@ Authors: Gregor Mitscha-Baude
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Higher-power residues in a finite field
