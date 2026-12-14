@@ -73,6 +73,10 @@ assert_axioms CompElliptic.Curves.Pasta.Vesta.iso_map_eq
 assert_axioms CompElliptic.Curves.Pasta.Pallas.onCurve_iso_map
 assert_axioms CompElliptic.Curves.Pasta.Vesta.onCurve_iso_map
 assert_axioms CompElliptic.Isogenies.ThreeIsogeny.map_add
+assert_computable CompElliptic.Isogenies.ThreeIsogeny.mapX
+assert_axioms CompElliptic.Isogenies.ThreeIsogeny.key_identity_abscissa
+assert_axioms CompElliptic.Isogenies.ThreeIsogeny.onCurve_of_onCurve_mapX
+assert_axioms CompElliptic.Isogenies.ThreeIsogeny.not_onCurve_mapX
 assert_axioms CompElliptic.Curves.Pasta.Pallas.iso_map_add
 assert_axioms CompElliptic.Curves.Pasta.Vesta.iso_map_add
 
