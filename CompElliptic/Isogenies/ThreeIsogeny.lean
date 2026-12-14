@@ -7,6 +7,7 @@ Authors: Daira-Emma Hopwood
 module
 
 public import CompElliptic.CurveForms.ShortWeierstrass
+import CompElliptic.Fields.Residue
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 
@@ -271,6 +272,26 @@ theorem not_onCurve_mapX
     (hoff : ∀ y : F, ¬ OnCurve I.domain.A I.domain.B (x, y)) (Y : F) :
     ¬ OnCurve I.codomain.A I.codomain.B (I.mapX x, Y) :=
   fun h => hoff _ (I.onCurve_of_onCurve_mapX hc hx h)
+
+/-- **A certificate that the abscissa map is never zero.** `xnum` is a cubic in `x`. In
+`3·x - 2·x₀` it is the depressed cubic with coefficients `9·v - 3·x₀²` and
+`2·x₀³ - 9·v·x₀ + 27·u`, up to the factor `27`. So Cardano's certificate
+(`Fields.cubic_no_root_of_resolvent_noncube`) for that cubic shows that `xnum` has no
+root. -/
+theorem xnum_ne_zero_of_resolvent_noncube (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) {s w : F}
+    (hs : 27 * s^2 = 27 * (2 * I.x₀^3 - 9 * I.v * I.x₀ + 27 * I.u)^2
+      + 4 * (9 * I.v - 3 * I.x₀^2)^3)
+    (hw : 2 * w = -(2 * I.x₀^3 - 9 * I.v * I.x₀ + 27 * I.u) + s)
+    (hnc : ¬ ∃ r : F, r^3 = w) (x : F) : I.xnum x ≠ 0 := by
+  intro hx
+  refine Fields.cubic_no_root_of_resolvent_noncube h2 h3 hs hw hnc (3 * x - 2 * I.x₀) ?_
+  unfold xnum at hx
+  linear_combination 27 * hx
+
+/-- Away from the kernel abscissa, the abscissa map is zero only at a root of `xnum`. -/
+theorem mapX_ne_zero {x : F} (hx : x ≠ I.x₀) (hnum : I.xnum x ≠ 0) : I.mapX x ≠ 0 :=
+  div_ne_zero (mul_ne_zero (pow_ne_zero 2 I.s_nonzero) hnum)
+    (pow_ne_zero 2 (sub_ne_zero.mpr hx))
 
 /- The collision identity behind `abscissa_inj` was derived, and its cofactors computed,
 with this Sage script:

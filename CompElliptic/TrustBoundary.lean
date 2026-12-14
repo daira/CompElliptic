@@ -77,6 +77,8 @@ assert_computable CompElliptic.Isogenies.ThreeIsogeny.mapX
 assert_axioms CompElliptic.Isogenies.ThreeIsogeny.key_identity_abscissa
 assert_axioms CompElliptic.Isogenies.ThreeIsogeny.onCurve_of_onCurve_mapX
 assert_axioms CompElliptic.Isogenies.ThreeIsogeny.not_onCurve_mapX
+assert_axioms CompElliptic.Isogenies.ThreeIsogeny.xnum_ne_zero_of_resolvent_noncube
+assert_axioms CompElliptic.Isogenies.ThreeIsogeny.mapX_ne_zero
 assert_axioms CompElliptic.Curves.Pasta.Pallas.iso_map_add
 assert_axioms CompElliptic.Curves.Pasta.Vesta.iso_map_add
 
@@ -195,6 +197,9 @@ assert_axioms CompElliptic.Hashing.SSWUParams.not_onCurve_otherX
 assert_axioms CompElliptic.Hashing.SSWUParams.split_true_iff
 assert_axioms CompElliptic.Hashing.SSWUParams.otherX_eq
 assert_axioms CompElliptic.Hashing.SSWUParams.not_onCurve_otherX_of_ne_zero
+assert_axioms CompElliptic.Hashing.SSWUParams.x1_ne_of_not_isSquare
+assert_axioms CompElliptic.Hashing.SSWUParams.x2_ne_of_not_isSquare
+assert_axioms CompElliptic.Hashing.SSWUParams.otherX_ne_of_not_isSquare
 
 /-! ### The model point sets and covering maps (`Hashing/BranchCovers.lean`) -/
 
@@ -285,6 +290,15 @@ assert_computable CompElliptic.Curves.Pasta.Vesta.mapToCurve +choice +native(
   CompElliptic.Fields.Pasta.vestaBase)
 assert_axioms CompElliptic.Curves.Pasta.Pallas.neg_AB_not_isSquare
 assert_axioms CompElliptic.Curves.Pasta.Vesta.neg_AB_not_isSquare
+assert_axioms CompElliptic.Curves.Pasta.Pallas.kernel_discriminant_not_isSquare
+assert_axioms CompElliptic.Curves.Pasta.Pallas.otherX_ne_x₀ +native(
+  CompElliptic.Fields.Pasta.pallasBase)
+assert_axioms CompElliptic.Curves.Pasta.Pallas.iso_xnum_w_not_isCube
+assert_axioms CompElliptic.Curves.Pasta.Pallas.iso_xnum_ne_zero
+assert_axioms CompElliptic.Curves.Pasta.Pallas.not_onCurve_mapX_otherX +native(
+  CompElliptic.Fields.Pasta.pallasBase)
+assert_axioms CompElliptic.Curves.Pasta.Pallas.mapX_otherX_ne_zero +native(
+  CompElliptic.Fields.Pasta.pallasBase)
 assert_axioms CompElliptic.Curves.Pasta.Pallas.weilBounded_zeroRepaired_mapToCurve +native(
   CompElliptic.Fields.Pasta.pallasBase,
   CompElliptic.Curves.Pasta.Pallas.q_nsmul_Gpt,

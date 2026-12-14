@@ -255,6 +255,101 @@ theorem mapHashOutputsToCurve_eq (u₀ u₁ : PallasBaseField) :
     mapHashOutputsToCurve u₀ u₁ = mapToCurve u₀ + mapToCurve u₁ :=
   iso_map_add (sswu.map u₀) (sswu.map u₁)
 
+/-! ### The candidate that the mapping does not take, carried to Pallas's twist
+
+For `u ≠ 0`, `sswu.otherX u` is an abscissa of iso-Pallas's quadratic twist, and
+`iso.mapX` carries it to an abscissa of Pallas's twist: no point of Pallas has it
+(`not_onCurve_mapX_otherX`). Two facts about the constants make that hold for every
+`u ≠ 0`. The kernel abscissa `x₀` of the isogeny is an abscissa of iso-Pallas's twist, and
+no `u` gives it (`otherX_ne_x₀`). And `0` is an abscissa of Pallas's twist, and no `u`
+gives it either (`mapX_otherX_ne_zero`), because the cubic numerator of the abscissa map
+has no root at all (`iso_xnum_ne_zero`). -/
+
+/-- The discriminant of the two quadratics by which a branch could reach the kernel
+abscissa is a nonsquare, by Euler's criterion. -/
+theorem kernel_discriminant_not_isSquare :
+    ¬ IsSquare ((isoCurve.B + isoCurve.A * iso.x₀)
+      * (isoCurve.A * iso.x₀ - 3 * isoCurve.B)) := by
+  have h : (isoCurve.B + isoCurve.A * iso.x₀) * (isoCurve.A * iso.x₀ - 3 * isoCurve.B)
+      = (2993325 : PallasBaseField) := by decide
+  rw [h, ZMod.euler_criterion PALLAS_BASE_CARD (by decide : (2993325 : PallasBaseField) ≠ 0)]
+  reduce_mod_char
+  decide
+
+/-- No `u ≠ 0` has the isogeny's kernel abscissa as the abscissa of the branch that the
+mapping does not take. So `iso.mapX` is defined there. -/
+theorem otherX_ne_x₀ {u : PallasBaseField} (hu : u ≠ 0) : sswu.otherX u ≠ iso.x₀ :=
+  sswu.otherX_ne_of_not_isSquare isSquare_neg_one hu kernel_discriminant_not_isSquare
+
+/- The certificate that the cubic numerator `iso.xnum` has no root is Cardano's, as for
+criterion 3 (`Fields.cubic_no_root_of_resolvent_noncube`). In the variable `3·x - 2·x₀` the
+numerator is, up to the factor `27`, the depressed cubic `z³ + P·z + Q`
+(`ThreeIsogeny.xnum_ne_zero_of_resolvent_noncube`). Its resolvent quadratic is
+`t² + Q·t - P³/27`. The certificate is a square root `s` of that quadratic's discriminant,
+in the form `27·s² = 27·Q² + 4·P³`, and the resolvent root `w` with `2·w = -Q + s`. If `w`
+is not a cube then the cubic has no root.
+
+The two constants were computed with this Sage script, and so was the discriminant
+`2993325` of `kernel_discriminant_not_isSquare`:
+
+```
+  p  = 0x40000000000000000000000000000000224698fc094cf91b992d30ed00000001
+  F  = GF(p)
+  A  = F(0x18354a2eb0ea8c9c49be2d7258370742b74134581a27a59f92bb4b0b657a014b)
+  B  = F(1265)
+  x0 = F(7838456566140329779539982655430940346658055915816802388238595436199677105265)
+  v  = 2 * (3 * x0^2 + A)
+  u  = 4 * (x0^3 + A*x0 + B)
+  P  = 9*v - 3 * x0^2
+  Q  = 2 * x0^3 - 9*v*x0 + 27*u
+  r  = sqrt(Q^2 + 4 * P^3 / 27)
+  s  = min(r, -r, key=ZZ)
+  w  = (-Q + s) / 2
+  assert w^((p - 1) // 3) != 1
+  print(hex(s)); print(hex(w)); print((B + A*x0) * (A*x0 - 3*B))
+```
+
+Nothing below trusts the script. `decide` checks the two defining equations of `s` and `w`
+for the constants as given, and `iso_xnum_w_not_isCube` evaluates the power that shows `w`
+is not a cube. Sage does not specify which square root `sqrt` returns, so the script takes
+the one whose least nonnegative representative is smaller. The other would serve as well:
+its resolvent root is not a cube either. -/
+
+/-- The resolvent root `w` for the cubic numerator of the isogeny's abscissa map is not a
+cube, as for `crit3_w_not_isCube`. -/
+theorem iso_xnum_w_not_isCube : ¬ ∃ r : PallasBaseField,
+    r^3 = (0x080e792aa2202bd156eea9a53bd391c76fa3a658f7234ca102eb6e60b2cf1a80
+      : PallasBaseField) := by
+  have hcard : Fintype.card PallasBaseField = PALLAS_BASE_CARD := ZMod.card _
+  refine Fields.not_exists_pow_eq_of_pow_ne_one (n := 3) (by rw [hcard]; decide)
+    (by decide) ?_
+  rw [hcard]
+  show (0x080e792aa2202bd156eea9a53bd391c76fa3a658f7234ca102eb6e60b2cf1a80
+    : ZMod PALLAS_BASE_CARD) ^ ((PALLAS_BASE_CARD - 1) / 3) ≠ 1
+  reduce_mod_char
+  decide
+
+/-- The cubic numerator of the isogeny's abscissa map has no root in the field. `s` is a
+square root of the resolvent's discriminant and `w` the resolvent root, from the script
+above; `decide` checks the defining equation of each. -/
+theorem iso_xnum_ne_zero (x : PallasBaseField) : iso.xnum x ≠ 0 :=
+  iso.xnum_ne_zero_of_resolvent_noncube (by decide) (by decide)
+    (s := 0x101cf255444057a2addd534a77a7238edf474cb1ee46994205d6dcc1659e47fc)
+    (w := 0x080e792aa2202bd156eea9a53bd391c76fa3a658f7234ca102eb6e60b2cf1a80)
+    (by decide) (by decide) iso_xnum_w_not_isCube x
+
+/-- **The candidate that the mapping does not take, carried across the isogeny, is off
+Pallas.** For `u ≠ 0`, no point of Pallas has abscissa `iso.mapX (sswu.otherX u)`. -/
+theorem not_onCurve_mapX_otherX {u : PallasBaseField} (hu : u ≠ 0) (Y : PallasBaseField) :
+    ¬ OnCurve curve.A curve.B (iso.mapX (sswu.otherX u), Y) :=
+  iso.not_onCurve_mapX no_onCurve_y_zero (otherX_ne_x₀ hu)
+    (sswu.not_onCurve_otherX_of_ne_zero isSquare_neg_one hu iso_no_onCurve_y_zero) Y
+
+/-- For `u ≠ 0`, that abscissa is not `0`, which is an abscissa of Pallas's twist. -/
+theorem mapX_otherX_ne_zero {u : PallasBaseField} (hu : u ≠ 0) :
+    iso.mapX (sswu.otherX u) ≠ 0 :=
+  iso.mapX_ne_zero (otherX_ne_x₀ hu) (iso_xnum_ne_zero _)
+
 /-! ### Fixtures for `mapXY` against `hashtocurve.sage`
 
 The first three `u` values are the script's self-test inputs (`u = 0` exercises
