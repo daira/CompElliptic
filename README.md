@@ -162,4 +162,5 @@ Dual-licensed under your choice of the Apache License, Version 2.0 or the MIT li
 
 ## Acknowledgements
 
-Claude Opus 4.8 was used in the development of this project.
+Claude Opus 4.8, Claude Opus 5.5, and Claude Mythos 5.2 were used in the development of this
+project.
