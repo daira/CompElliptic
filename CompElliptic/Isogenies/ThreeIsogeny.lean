@@ -7,7 +7,6 @@ Authors: Daira-Emma Hopwood
 module
 
 public import CompElliptic.CurveForms.ShortWeierstrass
-import CompElliptic.Fields.Residue
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 
@@ -169,22 +168,6 @@ theorem ne_x₀ {x y : F} (h : OnCurve I.domain.A I.domain.B (x, y)) : x ≠ I.x
 The remainder is zero — the identity holds modulo `ψ₃` alone — and `q` is the
 cofactor used below. -/
 
-/-- The identity behind `key_identity`, in the abscissa alone. Write `g` for the domain's
-right-hand side and `g'` for the codomain's. Then `g'` at the image abscissa, cleared of its
-denominator `(x - x₀)⁶`, is `g x` times the square `(s³ · ynum x)²`. It follows from
-`ψ₃(x₀) = 0` and needs no point of the domain over `x`. -/
-theorem key_identity_abscissa (x : F) :
-    I.s^6 * ((x^3 + I.domain.A * x + I.domain.B) * (I.ynum x)^2) =
-      (I.s^2 * I.xnum x)^3 + I.codomain.A * (I.s^2 * I.xnum x) * (x - I.x₀)^4
-        + I.codomain.B * (x - I.x₀)^6 := by
-  rw [I.codomain_A, I.codomain_B]
-  simp only [xnum, ynum, v, u]
-  linear_combination
-    (I.s^6 * (-6 * x^5 + 30 * x^4 * I.x₀ - 48 * x^3 * I.x₀^2 + 4 * x^3 * I.domain.A
-      + 36 * x^2 * I.x₀^3 + 12 * x^2 * I.domain.B - 18 * x * I.x₀^4
-      - 12 * x * I.x₀^2 * I.domain.A - 24 * x * I.x₀ * I.domain.B + 6 * I.x₀^5
-      + 8 * I.x₀^3 * I.domain.A + 12 * I.x₀^2 * I.domain.B)) * I.psi3
-
 /-- The on-curve identity with denominators cleared: multiplying the codomain equation
 at `mapXY x y` through by `(x - x₀)⁶` leaves a polynomial identity that follows from
 the curve equation and `ψ₃(x₀) = 0`. -/
@@ -193,8 +176,14 @@ theorem key_identity {x y : F} (h : OnCurve I.domain.A I.domain.B (x, y)) :
       (I.s^2 * I.xnum x)^3 + I.codomain.A * (I.s^2 * I.xnum x) * (x - I.x₀)^4
         + I.codomain.B * (x - I.x₀)^6 := by
   have hy : y^2 = x^3 + I.domain.A * x + I.domain.B := h
-  rw [mul_pow, hy]
-  exact I.key_identity_abscissa x
+  rw [I.codomain_A, I.codomain_B]
+  simp only [xnum, ynum, v, u]
+  linear_combination (I.s^6 * ((x - I.x₀)^3 - (2 * (3 * I.x₀^2 + I.domain.A)) * (x - I.x₀)
+      - 2 * (4 * (I.x₀^3 + I.domain.A * I.x₀ + I.domain.B)))^2) * hy
+    + (I.s^6 * (-6 * x^5 + 30 * x^4 * I.x₀ - 48 * x^3 * I.x₀^2 + 4 * x^3 * I.domain.A
+      + 36 * x^2 * I.x₀^3 + 12 * x^2 * I.domain.B - 18 * x * I.x₀^4
+      - 12 * x * I.x₀^2 * I.domain.A - 24 * x * I.x₀ * I.domain.B + 6 * I.x₀^5
+      + 8 * I.x₀^3 * I.domain.A + 12 * I.x₀^2 * I.domain.B)) * I.psi3
 
 /-- Every rational point of the domain maps onto the codomain. -/
 theorem onCurve_mapXY {x y : F} (h : OnCurve I.domain.A I.domain.B (x, y)) :
@@ -224,74 +213,6 @@ theorem no_y_zero_of_codomain
   have himg := I.onCurve_mapXY h
   have hy : (I.mapXY x 0).2 = 0 := by simp [mapXY]
   exact hc (I.mapXY x 0).1 (hy ▸ himg)
-
-/-- The abscissa map alone: the first coordinate of `mapXY`, which does not depend on the
-ordinate. It is defined at every `x ≠ x₀`, whether or not the domain has a point over `x`. -/
-def mapX (x : F) : F := I.s^2 * I.xnum x / (x - I.x₀)^2
-
-/-- The first coordinate of `mapXY` is `mapX` of the abscissa. -/
-theorem mapXY_fst (x y : F) : (I.mapXY x y).1 = I.mapX x := rfl
-
-/-- **A point of the codomain over an image abscissa comes from a point of the domain.**
-Away from the kernel abscissa, and on a codomain with no point of ordinate `0`, a point
-`(mapX x, Y)` of the codomain gives a point of the domain over `x`, whose ordinate is `Y`
-divided by the ordinate map's factor `s³ · ynum x / (x - x₀)³`. That factor is nonzero:
-were it zero, `Y` would be `0`. -/
-theorem onCurve_of_onCurve_mapX
-    (hc : ∀ X : F, ¬ OnCurve I.codomain.A I.codomain.B (X, 0)) {x Y : F} (hx : x ≠ I.x₀)
-    (h : OnCurve I.codomain.A I.codomain.B (I.mapX x, Y)) :
-    OnCurve I.domain.A I.domain.B (x, Y * (x - I.x₀)^3 / (I.s^3 * I.ynum x)) := by
-  have hD : x - I.x₀ ≠ 0 := sub_ne_zero.mpr hx
-  have hY : Y^2 = (I.mapX x)^3 + I.codomain.A * I.mapX x + I.codomain.B := h
-  -- The codomain equation at `(mapX x, Y)`, cleared of its denominator.
-  have hclr : Y^2 * (x - I.x₀)^6
-      = I.s^6 * ((x^3 + I.domain.A * x + I.domain.B) * (I.ynum x)^2) := by
-    rw [I.key_identity_abscissa x, hY, mapX]
-    field_simp
-  -- `ynum x = 0` would make `Y = 0`, a point of the codomain with ordinate `0`.
-  have hyn : I.ynum x ≠ 0 := by
-    intro h0
-    rw [h0] at hclr
-    have h6 : Y^2 * (x - I.x₀)^6 = 0 := by
-      rw [hclr]
-      ring
-    have hY0 : Y = 0 :=
-      (pow_eq_zero_iff two_ne_zero).mp ((mul_eq_zero.mp h6).resolve_right (pow_ne_zero 6 hD))
-    exact hc (I.mapX x) (hY0 ▸ h)
-  have hs : I.s ≠ 0 := I.s_nonzero
-  show (Y * (x - I.x₀)^3 / (I.s^3 * I.ynum x))^2 = x^3 + I.domain.A * x + I.domain.B
-  field_simp
-  linear_combination hclr
-
-/-- **The isogeny keeps an abscissa off the curve off the curve.** Away from the kernel
-abscissa, and on a codomain with no point of ordinate `0`: if no point of the domain has
-abscissa `x`, then no point of the codomain has abscissa `mapX x`. So the abscissa map
-sends abscissas of the domain's quadratic twist to abscissas of the codomain's. -/
-theorem not_onCurve_mapX
-    (hc : ∀ X : F, ¬ OnCurve I.codomain.A I.codomain.B (X, 0)) {x : F} (hx : x ≠ I.x₀)
-    (hoff : ∀ y : F, ¬ OnCurve I.domain.A I.domain.B (x, y)) (Y : F) :
-    ¬ OnCurve I.codomain.A I.codomain.B (I.mapX x, Y) :=
-  fun h => hoff _ (I.onCurve_of_onCurve_mapX hc hx h)
-
-/-- **A certificate that the abscissa map is never zero.** `xnum` is a cubic in `x`. In
-`3·x - 2·x₀` it is the depressed cubic with coefficients `9·v - 3·x₀²` and
-`2·x₀³ - 9·v·x₀ + 27·u`, up to the factor `27`. So Cardano's certificate
-(`Fields.cubic_no_root_of_resolvent_noncube`) for that cubic shows that `xnum` has no
-root. -/
-theorem xnum_ne_zero_of_resolvent_noncube (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) {s w : F}
-    (hs : 27 * s^2 = 27 * (2 * I.x₀^3 - 9 * I.v * I.x₀ + 27 * I.u)^2
-      + 4 * (9 * I.v - 3 * I.x₀^2)^3)
-    (hw : 2 * w = -(2 * I.x₀^3 - 9 * I.v * I.x₀ + 27 * I.u) + s)
-    (hnc : ¬ ∃ r : F, r^3 = w) (x : F) : I.xnum x ≠ 0 := by
-  intro hx
-  refine Fields.cubic_no_root_of_resolvent_noncube h2 h3 hs hw hnc (3 * x - 2 * I.x₀) ?_
-  unfold xnum at hx
-  linear_combination 27 * hx
-
-/-- Away from the kernel abscissa, the abscissa map is zero only at a root of `xnum`. -/
-theorem mapX_ne_zero {x : F} (hx : x ≠ I.x₀) (hnum : I.xnum x ≠ 0) : I.mapX x ≠ 0 :=
-  div_ne_zero (mul_ne_zero (pow_ne_zero 2 I.s_nonzero) hnum)
-    (pow_ne_zero 2 (sub_ne_zero.mpr hx))
 
 /- The collision identity behind `abscissa_inj` was derived, and its cofactors computed,
 with this Sage script:

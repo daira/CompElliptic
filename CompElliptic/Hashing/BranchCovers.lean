@@ -469,17 +469,14 @@ theorem map_y_sq (u : F) :
     ((G.map u).y)^2 = ((G.map u).x)^3 + G.E.A * (G.map u).x + G.E.B :=
   G.onCurve_mapXY u
 
-/-- **What the square-root split tests.** For `u ≠ 0`, the mapping's `sqrt_ratio` reports
-whether the curve equation at `x₁ u` is a square: the ratio `U / xdiv³` that it tests is
-`g (x₁ u)`. `map_x` and `otherX_eq` read the two branches off this. -/
-theorem split_true_iff (hsq : IsSquare (-1 : F)) {u : F} (hu : u ≠ 0) :
-    (sqrtRatio G.d G.lam
-        (((G.E.B * (((G.Z * u^2)^2 + G.Z * u^2) + 1))^2
-            + G.E.A * (G.E.A * -((G.Z * u^2)^2 + G.Z * u^2))^2)
-              * (G.E.B * (((G.Z * u^2)^2 + G.Z * u^2) + 1))
-            + G.E.B * (G.E.A * -((G.Z * u^2)^2 + G.Z * u^2))^3)
-        ((G.E.A * -((G.Z * u^2)^2 + G.Z * u^2))^3)).2 = true
-      ↔ IsSquare ((G.x1 u)^3 + G.E.A * G.x1 u + G.E.B) := by
+/-- **The branch selection.** For `u ≠ 0`, the mapping outputs the branch
+whose curve-equation value is a square: the abscissa is `x₁ u` when
+`g (x₁ u)` is a square, else `x₂ u`. The square-root split tests exactly
+`IsSquare (U / xdiv³)`, and `U / xdiv³ = g (x₁ u)`. -/
+theorem map_x (hsq : IsSquare (-1 : F)) {u : F} (hu : u ≠ 0) :
+    (G.map u).x
+      = if IsSquare ((G.x1 u)^3 + G.E.A * G.x1 u + G.E.B) then G.x1 u
+        else G.x2 u := by
   have hta : (G.Z * u^2)^2 + G.Z * u^2 ≠ 0 := G.ta_ne_zero_of_u_ne_zero hsq hu
   have hden : G.E.A * -((G.Z * u^2)^2 + G.Z * u^2) ≠ 0 :=
     mul_ne_zero G.A_nonzero (neg_ne_zero.mpr hta)
@@ -496,19 +493,15 @@ theorem split_true_iff (hsq : IsSquare (-1 : F)) {u : F} (hu : u ≠ 0) :
           * (G.E.B * (((G.Z * u^2)^2 + G.Z * u^2) + 1))
       + (G.E.B * (((G.Z * u^2)^2 + G.Z * u^2) + 1))^2
       + G.E.A * (G.E.A * -((G.Z * u^2)^2 + G.Z * u^2))^2)) * hX
-  rw [sqrtRatio_true_iff, hUdiv,
-    mul_div_cancel_right₀ _ (pow_ne_zero 3 hden)]
-
-/-- **The branch selection.** For `u ≠ 0`, the mapping outputs the branch
-whose curve-equation value is a square: the abscissa is `x₁ u` when
-`g (x₁ u)` is a square, else `x₂ u`. The square-root split tests exactly
-`IsSquare (U / xdiv³)`, and `U / xdiv³ = g (x₁ u)`. -/
-theorem map_x (hsq : IsSquare (-1 : F)) {u : F} (hu : u ≠ 0) :
-    (G.map u).x
-      = if IsSquare ((G.x1 u)^3 + G.E.A * G.x1 u + G.E.B) then G.x1 u
-        else G.x2 u := by
-  have hta : (G.Z * u^2)^2 + G.Z * u^2 ≠ 0 := G.ta_ne_zero_of_u_ne_zero hsq hu
-  have hbiff := G.split_true_iff hsq hu
+  have hbiff : (sqrtRatio G.d G.lam
+        (((G.E.B * (((G.Z * u^2)^2 + G.Z * u^2) + 1))^2
+            + G.E.A * (G.E.A * -((G.Z * u^2)^2 + G.Z * u^2))^2)
+              * (G.E.B * (((G.Z * u^2)^2 + G.Z * u^2) + 1))
+            + G.E.B * (G.E.A * -((G.Z * u^2)^2 + G.Z * u^2))^3)
+        ((G.E.A * -((G.Z * u^2)^2 + G.Z * u^2))^3)).2 = true
+      ↔ IsSquare ((G.x1 u)^3 + G.E.A * G.x1 u + G.E.B) := by
+    rw [sqrtRatio_true_iff, hUdiv,
+      mul_div_cancel_right₀ _ (pow_ne_zero 3 hden)]
   show (G.mapXYUpToSign u).1 = _
   simp only [mapXYUpToSign]
   rw [ite_eq_right hta]
@@ -519,74 +512,6 @@ theorem map_x (hsq : IsSquare (-1 : F)) {u : F} (hu : u ≠ 0) :
       ite_eq_right (by simp)]
     unfold x2 x1
     ring
-
-/-- **The branch not taken.** For `u ≠ 0`, `otherX u` is the abscissa of the branch that
-the mapping does not output: `x₂ u` when `g (x₁ u)` is a square, else `x₁ u`. Compare
-`map_x`, which has the two the other way round. -/
-theorem otherX_eq (hsq : IsSquare (-1 : F)) {u : F} (hu : u ≠ 0) :
-    G.otherX u
-      = if IsSquare ((G.x1 u)^3 + G.E.A * G.x1 u + G.E.B) then G.x2 u
-        else G.x1 u := by
-  have hta : (G.Z * u^2)^2 + G.Z * u^2 ≠ 0 := G.ta_ne_zero_of_u_ne_zero hsq hu
-  have hbiff := G.split_true_iff hsq hu
-  simp only [otherX]
-  rw [ite_eq_right hta]
-  by_cases hgs : IsSquare ((G.x1 u)^3 + G.E.A * G.x1 u + G.E.B)
-  · rw [ite_eq_left hgs, hbiff.mpr hgs, ite_eq_left rfl]
-    unfold x2 x1
-    ring
-  · rw [ite_eq_right hgs, Bool.eq_false_iff.mpr fun h => hgs (hbiff.mp h),
-      ite_eq_right (by simp)]
-    rfl
-
-/-- For `u ≠ 0` on a field where `-1` is a square, and on a curve with no point of order
-2, no point of the curve has the abscissa of the branch that the mapping does not take:
-that abscissa belongs to the curve's quadratic twist alone. -/
-theorem not_onCurve_otherX_of_ne_zero (hsq : IsSquare (-1 : F)) {u : F} (hu : u ≠ 0)
-    (hno_y_zero : ∀ x : F, ¬ OnCurve G.E.A G.E.B (x, 0)) (y : F) :
-    ¬ OnCurve G.E.A G.E.B (G.otherX u, y) :=
-  G.not_onCurve_otherX (G.ta_ne_zero_of_u_ne_zero hsq hu) hno_y_zero y
-
-/-- The first branch does not reach an abscissa `x` at which `(B + A·x)·(A·x - 3·B)` is a
-nonsquare. `x₁ u = x` is a quadratic equation in `t = Z·u²`,
-`(B + A·x)·(t² + t) + B = 0`, and that product is its discriminant. So a nonsquare there
-leaves no `t` in the field over `x`, whether or not `t` has the form `Z·u²`. -/
-theorem x1_ne_of_not_isSquare (hsq : IsSquare (-1 : F)) {u : F} (hu : u ≠ 0) {x : F}
-    (hx : ¬ IsSquare ((G.E.B + G.E.A * x) * (G.E.A * x - 3 * G.E.B))) : G.x1 u ≠ x := by
-  intro h
-  have hX := G.x1_mul_den hsq hu
-  rw [h] at hX
-  refine hx ⟨2 * (G.E.B + G.E.A * x) * (G.Z * u^2) + (G.E.B + G.E.A * x), ?_⟩
-  linear_combination (4 * (G.E.B + G.E.A * x)) * hX
-
-/-- The second branch does not reach such an abscissa either. `x₂ u = x` is the quadratic
-equation `B·t² + (B + A·x)·t + (B + A·x) = 0` in `t = Z·u²`. That is the first branch's
-quadratic with its coefficients in the reverse order, so it has the same discriminant. The
-reversal is no accident: as functions of `t`, the second branch is the first composed with
-`t ↦ 1/t`. -/
-theorem x2_ne_of_not_isSquare (hsq : IsSquare (-1 : F)) {u : F} (hu : u ≠ 0) {x : F}
-    (hx : ¬ IsSquare ((G.E.B + G.E.A * x) * (G.E.A * x - 3 * G.E.B))) : G.x2 u ≠ x := by
-  intro h
-  have hX := G.x1_mul_den hsq hu
-  have ht : G.Z * u^2 ≠ 0 := mul_ne_zero G.Z_nonzero (pow_ne_zero 2 hu)
-  unfold x2 at h
-  have hq : G.E.B * (G.Z * u^2)^2 + (G.E.B + G.E.A * x) * (G.Z * u^2)
-      + (G.E.B + G.E.A * x) = 0 := by
-    refine mul_left_cancel₀ ht ?_
-    linear_combination (-(G.Z * u^2)) * hX
-      + (-(G.E.A * ((G.Z * u^2)^2 + G.Z * u^2))) * h
-  refine hx ⟨2 * G.E.B * (G.Z * u^2) + (G.E.B + G.E.A * x), ?_⟩
-  linear_combination (-4 * G.E.B) * hq
-
-/-- **An abscissa that neither branch reaches.** Where `(B + A·x)·(A·x - 3·B)` is a
-nonsquare, no `u ≠ 0` has `x` as the abscissa of the branch that the mapping does not
-take. -/
-theorem otherX_ne_of_not_isSquare (hsq : IsSquare (-1 : F)) {u : F} (hu : u ≠ 0) {x : F}
-    (hx : ¬ IsSquare ((G.E.B + G.E.A * x) * (G.E.A * x - 3 * G.E.B))) : G.otherX u ≠ x := by
-  rw [G.otherX_eq hsq hu]
-  split_ifs
-  · exact G.x2_ne_of_not_isSquare hsq hu hx
-  · exact G.x1_ne_of_not_isSquare hsq hu hx
 
 /-- The first covering map's abscissa at a genuine affine model point. -/
 theorem cover1Map_inl_x (hsq : IsSquare (-1 : F)) {u W : F} (hu : u ≠ 0)
